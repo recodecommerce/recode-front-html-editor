@@ -1,0 +1,379 @@
+/* ================================================================
+   Re{code} Front HTML Editor v3.4.3
+   ================================================================ */
+
+/* ── Main toolbar ────────────────────────────────────────────── */
+
+#rfhe-bar {
+    position: fixed !important;
+    top: 0 !important; left: 0 !important; right: 0 !important;
+    z-index: 999999 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 6px 16px !important;
+    font-family: 'Fira Code', 'Consolas', 'Menlo', monospace !important;
+    font-size: 13px !important;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.2) !important;
+    transition: border-bottom-color 0.25s;
+    box-sizing: border-box !important;
+}
+
+#rfhe-bar.rfhe-theme-dark {
+    background: #181825 !important;
+    border-bottom: 2px solid #313244 !important;
+    color: #cdd6f4 !important;
+}
+#rfhe-bar.rfhe-theme-dark.rfhe-bar-editing { border-bottom-color: #cba6f7 !important; }
+
+#rfhe-bar.rfhe-theme-light {
+    background: #f8f8f8 !important;
+    border-bottom: 2px solid #ddd !important;
+    color: #333 !important;
+}
+#rfhe-bar.rfhe-theme-light.rfhe-bar-editing { border-bottom-color: #2271b1 !important; }
+
+/*
+ * Push page content below the fixed toolbar.
+ * Only applied when the bar is actually present (user has edit rights).
+ * Scoped to body so it doesn't fire for regular visitors.
+ */
+body.rfhe-active { padding-top: 42px !important; }
+
+#rfhe-brand {
+    font-weight: bold !important;
+    letter-spacing: .03em !important;
+    opacity: .7 !important;
+    margin-right: 4px !important;
+    white-space: nowrap !important;
+}
+
+/* ── Toolbar buttons ─────────────────────────────────────────── */
+
+#rfhe-bar button {
+    border-radius: 6px !important;
+    background: transparent !important;
+    font-size: 12px !important;
+    font-family: inherit !important;
+    padding: 4px 14px !important;
+    cursor: pointer !important;
+    transition: background .15s, border-color .15s, color .15s !important;
+    white-space: nowrap !important;
+    line-height: 1.4 !important;
+}
+#rfhe-bar.rfhe-theme-dark  #rfhe-edit-btn   { border: 1px solid #89b4fa !important; color: #89b4fa !important; }
+#rfhe-bar.rfhe-theme-dark  #rfhe-save-btn   { border: 1px solid #a6e3a1 !important; color: #a6e3a1 !important; }
+#rfhe-bar.rfhe-theme-dark  #rfhe-cancel-btn { border: 1px solid #45475a !important; color: #cdd6f4 !important; }
+#rfhe-bar.rfhe-theme-dark  #rfhe-edit-btn:hover   { background: rgba(137,180,250,.12) !important; }
+#rfhe-bar.rfhe-theme-dark  #rfhe-save-btn:hover   { background: rgba(166,227,161,.12) !important; }
+#rfhe-bar.rfhe-theme-dark  #rfhe-cancel-btn:hover { border-color: #f38ba8 !important; color: #f38ba8 !important; }
+
+#rfhe-bar.rfhe-theme-light #rfhe-edit-btn   { border: 1px solid #2271b1 !important; color: #2271b1 !important; }
+#rfhe-bar.rfhe-theme-light #rfhe-save-btn   { border: 1px solid #1a7a3c !important; color: #1a7a3c !important; }
+#rfhe-bar.rfhe-theme-light #rfhe-cancel-btn { border: 1px solid #999 !important; color: #555 !important; }
+#rfhe-bar.rfhe-theme-light #rfhe-edit-btn:hover   { background: rgba(34,113,177,.08) !important; }
+#rfhe-bar.rfhe-theme-light #rfhe-save-btn:hover   { background: rgba(26,122,60,.08) !important; }
+#rfhe-bar.rfhe-theme-light #rfhe-cancel-btn:hover { border-color: #c0392b !important; color: #c0392b !important; }
+
+#rfhe-save-btn:disabled { opacity: .4 !important; cursor: not-allowed !important; }
+
+#rfhe-settings-link {
+    margin-left: auto !important;
+    font-size: 16px !important;
+    text-decoration: none !important;
+    opacity: .45 !important;
+    transition: opacity .15s !important;
+    color: inherit !important;
+}
+#rfhe-settings-link:hover { opacity: 1 !important; }
+
+#rfhe-status {
+    font-size: 12px !important;
+    padding: 2px 8px !important;
+    border-radius: 4px !important;
+    min-width: 100px !important;
+}
+#rfhe-bar.rfhe-theme-dark  #rfhe-status.ok    { color: #a6e3a1 !important; }
+#rfhe-bar.rfhe-theme-dark  #rfhe-status.warn  { color: #f9e2af !important; }
+#rfhe-bar.rfhe-theme-dark  #rfhe-status.error { color: #f38ba8 !important; }
+#rfhe-bar.rfhe-theme-dark  #rfhe-status.info  { color: #89b4fa !important; }
+#rfhe-bar.rfhe-theme-light #rfhe-status.ok    { color: #1a7a3c !important; }
+#rfhe-bar.rfhe-theme-light #rfhe-status.warn  { color: #b45309 !important; }
+#rfhe-bar.rfhe-theme-light #rfhe-status.error { color: #c0392b !important; }
+#rfhe-bar.rfhe-theme-light #rfhe-status.info  { color: #2271b1 !important; }
+
+/* ── Editor box — wraps format bar + CodeMirror ──────────────── */
+
+#rfhe-editor-box {
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.35) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* ── Format bar — INSIDE the editor box ─────────────────────── */
+
+#rfhe-fmt {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 6px 10px !important;
+    flex-wrap: wrap !important;
+    font-family: 'Fira Code', 'Consolas', monospace !important;
+    font-size: 12px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+}
+#rfhe-fmt.rfhe-theme-dark  { background: #11111b !important; border-bottom: 1px solid #313244 !important; }
+#rfhe-fmt.rfhe-theme-light { background: #f0f0f0 !important; border-bottom: 1px solid #ccc !important; }
+
+#rfhe-fmt .rfhe-fmt-group {
+    display: flex !important;
+    gap: 2px !important;
+    align-items: center !important;
+}
+
+#rfhe-fmt .rfhe-fmt-sep {
+    width: 1px !important;
+    height: 18px !important;
+    margin: 0 5px !important;
+    flex-shrink: 0 !important;
+    display: block !important;
+}
+#rfhe-fmt.rfhe-theme-dark  .rfhe-fmt-sep { background: #45475a !important; }
+#rfhe-fmt.rfhe-theme-light .rfhe-fmt-sep { background: #ccc !important; }
+
+/* Format buttons — very specific selectors to beat theme CSS */
+#rfhe-editor-box #rfhe-fmt button {
+    border-radius: 4px !important;
+    background: transparent !important;
+    font-family: 'Fira Code', 'Consolas', monospace !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    padding: 4px 9px !important;
+    min-width: 28px !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    transition: background .12s, border-color .12s, color .12s !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+}
+#rfhe-editor-box #rfhe-fmt.rfhe-theme-dark button {
+    border: 1px solid #45475a !important;
+    color: #cdd6f4 !important;
+}
+#rfhe-editor-box #rfhe-fmt.rfhe-theme-dark button:hover {
+    background: rgba(203,166,247,.18) !important;
+    border-color: #cba6f7 !important;
+    color: #cba6f7 !important;
+}
+#rfhe-editor-box #rfhe-fmt.rfhe-theme-light button {
+    border: 1px solid #bbb !important;
+    color: #333 !important;
+}
+#rfhe-editor-box #rfhe-fmt.rfhe-theme-light button:hover {
+    background: rgba(34,113,177,.1) !important;
+    border-color: #2271b1 !important;
+    color: #2271b1 !important;
+}
+
+/* Special button styles */
+#rfhe-editor-box #rfhe-fmt button[data-tag="strong"] { font-weight: 800 !important; }
+#rfhe-editor-box #rfhe-fmt button[data-tag="em"]     { font-style: italic !important; }
+#rfhe-editor-box #rfhe-fmt button[data-tag="s"]      { text-decoration: line-through !important; }
+
+.rfhe-fmt-hints {
+    display: flex !important;
+    gap: 10px !important;
+    opacity: .35 !important;
+    font-size: 11px !important;
+    pointer-events: none !important;
+    margin-left: 4px !important;
+}
+.rfhe-fmt-hints span { white-space: nowrap !important; }
+
+/* ── CodeMirror ──────────────────────────────────────────────── */
+
+#rfhe-cm-wrap { width: 100% !important; }
+
+#rfhe-editor-box .CodeMirror {
+    height: auto !important;
+    min-height: 400px !important;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+    font-family: 'Fira Code','Cascadia Code','Consolas',monospace !important;
+    border-radius: 0 !important;
+}
+#rfhe-editor-box .CodeMirror-scroll { min-height: 400px !important; }
+.CodeMirror-activeline-background { background: rgba(128,128,255,0.05) !important; }
+
+/* ── Pick button — theme-aware ───────────────────────────────── */
+#rfhe-pick-btn {
+    border-radius: 6px !important;
+    background: transparent !important;
+    font-size: 12px !important;
+    font-family: inherit !important;
+    padding: 4px 12px !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: background .15s !important;
+}
+
+/* Dark theme pick button */
+#rfhe-bar.rfhe-theme-dark #rfhe-pick-btn {
+    border: 1px solid #f9e2af !important;
+    color: #f9e2af !important;
+}
+#rfhe-bar.rfhe-theme-dark #rfhe-pick-btn:hover,
+#rfhe-bar.rfhe-theme-dark #rfhe-pick-btn.rfhe-picking {
+    background: rgba(249,226,175,.15) !important;
+}
+
+/* Light theme pick button */
+#rfhe-bar.rfhe-theme-light #rfhe-pick-btn {
+    border: 1px solid #b45309 !important;
+    color: #b45309 !important;
+}
+#rfhe-bar.rfhe-theme-light #rfhe-pick-btn:hover,
+#rfhe-bar.rfhe-theme-light #rfhe-pick-btn.rfhe-picking {
+    background: rgba(180,83,9,.1) !important;
+}
+
+/* Pick mode — cursor crosshair on all elements */
+body.rfhe-pick-mode * { cursor: crosshair !important; }
+body.rfhe-pick-mode #rfhe-bar * { cursor: pointer !important; }
+
+.rfhe-pick-hover {
+    outline: 3px solid #f9e2af !important;
+    outline-offset: 2px !important;
+    background: rgba(249,226,175,.08) !important;
+}
+
+/* ── Picker result popup ─────────────────────────────────────── */
+#rfhe-pick-result {
+    position: fixed !important;
+    top: 60px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 9999999 !important;
+    background: #1e1e2e !important;
+    border: 1px solid #f9e2af !important;
+    border-radius: 10px !important;
+    padding: 16px 20px !important;
+    min-width: 380px !important;
+    max-width: 560px !important;
+    box-shadow: 0 8px 32px rgba(0,0,0,.5) !important;
+    font-family: 'Fira Code', monospace !important;
+    color: #cdd6f4 !important;
+}
+.rfhe-pick-title {
+    font-size: 13px !important;
+    font-weight: bold !important;
+    color: #f9e2af !important;
+    margin-bottom: 8px !important;
+}
+.rfhe-pick-el {
+    font-size: 11px !important;
+    color: #6c7086 !important;
+    margin-bottom: 10px !important;
+    word-break: break-all !important;
+}
+.rfhe-pick-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+    flex-wrap: wrap !important;
+}
+.rfhe-pick-label { font-size: 12px !important; color: #a6adc8 !important; }
+#rfhe-pick-result code {
+    background: #11111b !important;
+    color: #a6e3a1 !important;
+    padding: 3px 10px !important;
+    border-radius: 4px !important;
+    font-size: 13px !important;
+    border: 1px solid #313244 !important;
+}
+#rfhe-pick-copy, #rfhe-pick-use {
+    border: 1px solid #45475a !important;
+    border-radius: 5px !important;
+    background: transparent !important;
+    color: #cdd6f4 !important;
+    font-size: 12px !important;
+    padding: 3px 10px !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+}
+#rfhe-pick-copy:hover { border-color: #a6e3a1 !important; color: #a6e3a1 !important; }
+#rfhe-pick-use {
+    display: block !important;
+    width: 100% !important;
+    margin-top: 4px !important;
+    text-align: center !important;
+    padding: 6px !important;
+    border-color: #89b4fa !important;
+    color: #89b4fa !important;
+}
+#rfhe-pick-use:hover { background: rgba(137,180,250,.1) !important; }
+#rfhe-pick-settings {
+    font-size: 12px !important;
+    color: #cba6f7 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+}
+#rfhe-pick-settings:hover { text-decoration: underline !important; }
+#rfhe-pick-close {
+    position: absolute !important;
+    top: 10px !important; right: 12px !important;
+    border: none !important;
+    background: transparent !important;
+    color: #6c7086 !important;
+    font-size: 16px !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+}
+#rfhe-pick-close:hover { color: #f38ba8 !important; }
+
+/* Breadcrumb ancestor navigation */
+#rfhe-pick-breadcrumbs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 2px !important;
+    margin-bottom: 12px !important;
+    padding: 8px 10px !important;
+    background: #11111b !important;
+    border-radius: 6px !important;
+    border: 1px solid #313244 !important;
+    font-size: 12px !important;
+}
+.rfhe-crumb {
+    padding: 2px 8px !important;
+    border-radius: 4px !important;
+    cursor: pointer !important;
+    color: #a6adc8 !important;
+    border: 1px solid transparent !important;
+    transition: all .12s !important;
+    white-space: nowrap !important;
+}
+.rfhe-crumb:hover {
+    background: rgba(137,180,250,.1) !important;
+    border-color: #89b4fa !important;
+    color: #89b4fa !important;
+}
+.rfhe-crumb-active {
+    background: rgba(203,166,247,.15) !important;
+    border-color: #cba6f7 !important;
+    color: #cba6f7 !important;
+    font-weight: bold !important;
+}
+.rfhe-crumb-sep {
+    color: #45475a !important;
+    font-size: 11px !important;
+    padding: 0 1px !important;
+}

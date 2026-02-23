@@ -3,7 +3,7 @@ Contributors:      recodecommerce
 Tags:              frontend editor, html editor, post editor, inline editor, codemirror
 Requires at least: 5.9
 Tested up to:      6.7
-Stable tag:        3.4.3
+Stable tag:        3.5.0
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,6 +20,7 @@ Frontend HTML editor for WordPress — edit post_content directly on the page an
 * **CodeMirror 5 editor** with HTML/CSS/JS syntax highlighting, tag auto-close, and bracket matching
 * **Format toolbar** — Bold, Italic, Strikethrough, Highlight, Inline code, H2, H3, Paragraph, Blockquote, UL, OL, Insert link, Insert image
 * **Keyboard shortcuts** — Ctrl+E (open/close), Ctrl+S (save), Escape (cancel), Ctrl+B/I/K
+* **Custom Snippets** — save any HTML block as a toolbar button; use {|} to mark where the cursor lands after inserting
 * **Element Picker** — click any element on the page to discover its CSS selector, navigate ancestor breadcrumbs, and copy it to Settings
 * **Dark and Light themes** (Dracula / Eclipse) configurable in Settings → Front HTML Editor
 * **Configurable content selector** — choose from popular theme defaults or enter any custom CSS selector
@@ -34,6 +35,16 @@ Frontend HTML editor for WordPress — edit post_content directly on the page an
 4. Edit the HTML, use the format toolbar or keyboard shortcuts
 5. Click **💾 Save & Preview** — your changes are saved and the page content updates instantly
 6. Use **🎯 Pick element** if the editor can't find the content area — click any block to get its CSS selector
+
+= Custom Snippets =
+
+Go to **Settings → Front HTML Editor → Custom Snippets** to add reusable HTML blocks.
+Each snippet gets its own button in the editor toolbar.
+Use `{|}` in the HTML code to control where the cursor appears after the snippet is inserted.
+
+Example:
+
+`<div class="see-also-block"><div class="see-also-title">See also:</div><ul><li><a href="{|}"></a></li></ul></div>`
 
 = Security =
 
@@ -76,6 +87,13 @@ No — the editor only activates on singular posts and pages (`is_singular()`).
 
 == Changelog ==
 
+= 3.5.0 =
+* Added: Custom Snippets — add any HTML block as a toolbar button via Settings
+* Added: {|} cursor marker — controls where the cursor lands after snippet insert
+* Added: Snippet Tips card in Settings sidebar with usage example
+* Added: Distinct visual style for snippet buttons in the editor toolbar (amber color)
+* Changed: Format toolbar HTML now built dynamically to support variable number of snippet buttons
+
 = 3.4.3 =
 * Changed: internal prefix renamed from `rfie` to `rfhe` (option key, nonce, AJAX actions, CSS/JS identifiers, admin page slug)
 * Changed: plugin description updated — more accurate wording
@@ -107,5 +125,5 @@ No — the editor only activates on singular posts and pages (`is_singular()`).
 
 == Upgrade Notice ==
 
-= 3.4.3 =
-Internal prefix changed from rfie to rfhe. If you have custom CSS or JS referencing rfie- IDs, please update them. The database option key has changed — settings will reset to defaults on first save after upgrade.
+= 3.5.0 =
+New feature: Custom Snippets. No breaking changes — existing settings are preserved.

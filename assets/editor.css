@@ -1,5 +1,5 @@
 /* ================================================================
-   Re{code} Front HTML Editor v3.4.3
+   Re{code} Front HTML Editor v3.5.0
    ================================================================ */
 
 /* ── Main toolbar ────────────────────────────────────────────── */
@@ -33,11 +33,7 @@
 }
 #rfhe-bar.rfhe-theme-light.rfhe-bar-editing { border-bottom-color: #2271b1 !important; }
 
-/*
- * Push page content below the fixed toolbar.
- * Only applied when the bar is actually present (user has edit rights).
- * Scoped to body so it doesn't fire for regular visitors.
- */
+/* Push page content below the fixed toolbar — only for authorised users */
 body.rfhe-active { padding-top: 42px !important; }
 
 #rfhe-brand {
@@ -102,7 +98,7 @@ body.rfhe-active { padding-top: 42px !important; }
 #rfhe-bar.rfhe-theme-light #rfhe-status.error { color: #c0392b !important; }
 #rfhe-bar.rfhe-theme-light #rfhe-status.info  { color: #2271b1 !important; }
 
-/* ── Editor box — wraps format bar + CodeMirror ──────────────── */
+/* ── Editor box ──────────────────────────────────────────────── */
 
 #rfhe-editor-box {
     border-radius: 8px !important;
@@ -112,7 +108,7 @@ body.rfhe-active { padding-top: 42px !important; }
     padding: 0 !important;
 }
 
-/* ── Format bar — INSIDE the editor box ─────────────────────── */
+/* ── Format bar ──────────────────────────────────────────────── */
 
 #rfhe-fmt {
     display: flex !important;
@@ -145,7 +141,7 @@ body.rfhe-active { padding-top: 42px !important; }
 #rfhe-fmt.rfhe-theme-dark  .rfhe-fmt-sep { background: #45475a !important; }
 #rfhe-fmt.rfhe-theme-light .rfhe-fmt-sep { background: #ccc !important; }
 
-/* Format buttons — very specific selectors to beat theme CSS */
+/* Standard format buttons */
 #rfhe-editor-box #rfhe-fmt button {
     border-radius: 4px !important;
     background: transparent !important;
@@ -187,6 +183,29 @@ body.rfhe-active { padding-top: 42px !important; }
 #rfhe-editor-box #rfhe-fmt button[data-tag="em"]     { font-style: italic !important; }
 #rfhe-editor-box #rfhe-fmt button[data-tag="s"]      { text-decoration: line-through !important; }
 
+/* ── Custom snippet buttons — distinct accent color ──────────── */
+
+#rfhe-editor-box #rfhe-fmt.rfhe-theme-dark .rfhe-snippet-btn {
+    border-color: #f9e2af !important;
+    color: #f9e2af !important;
+}
+#rfhe-editor-box #rfhe-fmt.rfhe-theme-dark .rfhe-snippet-btn:hover {
+    background: rgba(249,226,175,.15) !important;
+    border-color: #f9e2af !important;
+    color: #f9e2af !important;
+}
+#rfhe-editor-box #rfhe-fmt.rfhe-theme-light .rfhe-snippet-btn {
+    border-color: #b45309 !important;
+    color: #b45309 !important;
+}
+#rfhe-editor-box #rfhe-fmt.rfhe-theme-light .rfhe-snippet-btn:hover {
+    background: rgba(180,83,9,.1) !important;
+    border-color: #b45309 !important;
+    color: #b45309 !important;
+}
+
+/* ── Format hints ────────────────────────────────────────────── */
+
 .rfhe-fmt-hints {
     display: flex !important;
     gap: 10px !important;
@@ -213,6 +232,7 @@ body.rfhe-active { padding-top: 42px !important; }
 .CodeMirror-activeline-background { background: rgba(128,128,255,0.05) !important; }
 
 /* ── Pick button — theme-aware ───────────────────────────────── */
+
 #rfhe-pick-btn {
     border-radius: 6px !important;
     background: transparent !important;
@@ -223,8 +243,6 @@ body.rfhe-active { padding-top: 42px !important; }
     white-space: nowrap !important;
     transition: background .15s !important;
 }
-
-/* Dark theme pick button */
 #rfhe-bar.rfhe-theme-dark #rfhe-pick-btn {
     border: 1px solid #f9e2af !important;
     color: #f9e2af !important;
@@ -233,8 +251,6 @@ body.rfhe-active { padding-top: 42px !important; }
 #rfhe-bar.rfhe-theme-dark #rfhe-pick-btn.rfhe-picking {
     background: rgba(249,226,175,.15) !important;
 }
-
-/* Light theme pick button */
 #rfhe-bar.rfhe-theme-light #rfhe-pick-btn {
     border: 1px solid #b45309 !important;
     color: #b45309 !important;
@@ -244,7 +260,7 @@ body.rfhe-active { padding-top: 42px !important; }
     background: rgba(180,83,9,.1) !important;
 }
 
-/* Pick mode — cursor crosshair on all elements */
+/* Pick mode */
 body.rfhe-pick-mode * { cursor: crosshair !important; }
 body.rfhe-pick-mode #rfhe-bar * { cursor: pointer !important; }
 
@@ -255,6 +271,7 @@ body.rfhe-pick-mode #rfhe-bar * { cursor: pointer !important; }
 }
 
 /* ── Picker result popup ─────────────────────────────────────── */
+
 #rfhe-pick-result {
     position: fixed !important;
     top: 60px !important;
@@ -271,109 +288,48 @@ body.rfhe-pick-mode #rfhe-bar * { cursor: pointer !important; }
     font-family: 'Fira Code', monospace !important;
     color: #cdd6f4 !important;
 }
-.rfhe-pick-title {
-    font-size: 13px !important;
-    font-weight: bold !important;
-    color: #f9e2af !important;
-    margin-bottom: 8px !important;
-}
-.rfhe-pick-el {
-    font-size: 11px !important;
-    color: #6c7086 !important;
-    margin-bottom: 10px !important;
-    word-break: break-all !important;
-}
-.rfhe-pick-row {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    margin-bottom: 12px !important;
-    flex-wrap: wrap !important;
-}
-.rfhe-pick-label { font-size: 12px !important; color: #a6adc8 !important; }
+.rfhe-pick-title { font-size:13px !important; font-weight:bold !important; color:#f9e2af !important; margin-bottom:8px !important; }
+.rfhe-pick-row   { display:flex !important; align-items:center !important; gap:8px !important; margin-bottom:12px !important; flex-wrap:wrap !important; }
+.rfhe-pick-label { font-size:12px !important; color:#a6adc8 !important; }
+
 #rfhe-pick-result code {
-    background: #11111b !important;
-    color: #a6e3a1 !important;
-    padding: 3px 10px !important;
-    border-radius: 4px !important;
-    font-size: 13px !important;
-    border: 1px solid #313244 !important;
+    background: #11111b !important; color: #a6e3a1 !important;
+    padding: 3px 10px !important; border-radius: 4px !important;
+    font-size: 13px !important; border: 1px solid #313244 !important;
 }
 #rfhe-pick-copy, #rfhe-pick-use {
-    border: 1px solid #45475a !important;
-    border-radius: 5px !important;
-    background: transparent !important;
-    color: #cdd6f4 !important;
-    font-size: 12px !important;
-    padding: 3px 10px !important;
-    cursor: pointer !important;
-    font-family: inherit !important;
+    border: 1px solid #45475a !important; border-radius: 5px !important;
+    background: transparent !important; color: #cdd6f4 !important;
+    font-size: 12px !important; padding: 3px 10px !important;
+    cursor: pointer !important; font-family: inherit !important;
 }
-#rfhe-pick-copy:hover { border-color: #a6e3a1 !important; color: #a6e3a1 !important; }
+#rfhe-pick-copy:hover { border-color:#a6e3a1 !important; color:#a6e3a1 !important; }
 #rfhe-pick-use {
-    display: block !important;
-    width: 100% !important;
-    margin-top: 4px !important;
-    text-align: center !important;
-    padding: 6px !important;
-    border-color: #89b4fa !important;
-    color: #89b4fa !important;
+    display:block !important; width:100% !important; margin-top:4px !important;
+    text-align:center !important; padding:6px !important;
+    border-color:#89b4fa !important; color:#89b4fa !important;
 }
-#rfhe-pick-use:hover { background: rgba(137,180,250,.1) !important; }
-#rfhe-pick-settings {
-    font-size: 12px !important;
-    color: #cba6f7 !important;
-    text-decoration: none !important;
-    white-space: nowrap !important;
-}
-#rfhe-pick-settings:hover { text-decoration: underline !important; }
+#rfhe-pick-use:hover    { background:rgba(137,180,250,.1) !important; }
+#rfhe-pick-settings     { font-size:12px !important; color:#cba6f7 !important; text-decoration:none !important; white-space:nowrap !important; }
+#rfhe-pick-settings:hover { text-decoration:underline !important; }
 #rfhe-pick-close {
-    position: absolute !important;
-    top: 10px !important; right: 12px !important;
-    border: none !important;
-    background: transparent !important;
-    color: #6c7086 !important;
-    font-size: 16px !important;
-    cursor: pointer !important;
-    padding: 0 !important;
+    position:absolute !important; top:10px !important; right:12px !important;
+    border:none !important; background:transparent !important;
+    color:#6c7086 !important; font-size:16px !important; cursor:pointer !important; padding:0 !important;
 }
-#rfhe-pick-close:hover { color: #f38ba8 !important; }
+#rfhe-pick-close:hover { color:#f38ba8 !important; }
 
-/* Breadcrumb ancestor navigation */
 #rfhe-pick-breadcrumbs {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    gap: 2px !important;
-    margin-bottom: 12px !important;
-    padding: 8px 10px !important;
-    background: #11111b !important;
-    border-radius: 6px !important;
-    border: 1px solid #313244 !important;
-    font-size: 12px !important;
+    display:flex !important; flex-wrap:wrap !important; align-items:center !important;
+    gap:2px !important; margin-bottom:12px !important; padding:8px 10px !important;
+    background:#11111b !important; border-radius:6px !important;
+    border:1px solid #313244 !important; font-size:12px !important;
 }
 .rfhe-crumb {
-    padding: 2px 8px !important;
-    border-radius: 4px !important;
-    cursor: pointer !important;
-    color: #a6adc8 !important;
-    border: 1px solid transparent !important;
-    transition: all .12s !important;
-    white-space: nowrap !important;
+    padding:2px 8px !important; border-radius:4px !important;
+    cursor:pointer !important; color:#a6adc8 !important;
+    border:1px solid transparent !important; transition:all .12s !important; white-space:nowrap !important;
 }
-.rfhe-crumb:hover {
-    background: rgba(137,180,250,.1) !important;
-    border-color: #89b4fa !important;
-    color: #89b4fa !important;
-}
-.rfhe-crumb-active {
-    background: rgba(203,166,247,.15) !important;
-    border-color: #cba6f7 !important;
-    color: #cba6f7 !important;
-    font-weight: bold !important;
-}
-.rfhe-crumb-sep {
-    color: #45475a !important;
-    font-size: 11px !important;
-    padding: 0 1px !important;
-}
+.rfhe-crumb:hover       { background:rgba(137,180,250,.1) !important; border-color:#89b4fa !important; color:#89b4fa !important; }
+.rfhe-crumb-active      { background:rgba(203,166,247,.15) !important; border-color:#cba6f7 !important; color:#cba6f7 !important; font-weight:bold !important; }
+.rfhe-crumb-sep         { color:#45475a !important; font-size:11px !important; padding:0 1px !important; }

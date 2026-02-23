@@ -3,7 +3,7 @@
  * Plugin Name:  Re{code} Front HTML Editor
  * Plugin URI:   https://recodecommerce.com/wordpress-plugins/recode-front-html-editor
  * Description:  Frontend HTML editor for WordPress — edit post_content directly on the page and preview changes instantly without a page reload.
- * Version:      3.4.3
+ * Version:      3.5.0
  * Requires at least: 5.9
  * Requires PHP: 7.4
  * Author:       re{code}commerce
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 class Recode_Front_HTML_Editor {
 
-    const VERSION    = '3.4.3';
+    const VERSION    = '3.5.0';
     const OPTION_KEY = 'rfhe_settings';
     const PLUGIN_URL = 'https://recodecommerce.com/wordpress-plugins/recode-front-html-editor';
     const GITHUB_URL = 'https://github.com/recodecommerce/recode-front-html-editor';
@@ -82,13 +82,13 @@ class Recode_Front_HTML_Editor {
             [ 'codemirror' ], '5.65.16'
         );
 
-        wp_enqueue_script( 'codemirror',               $cm . 'codemirror.min.js',                 [],                                                                   '5.65.16', true );
-        wp_enqueue_script( 'codemirror-xml',           $cm . 'mode/xml/xml.min.js',               [ 'codemirror' ],                                                     '5.65.16', true );
-        wp_enqueue_script( 'codemirror-css-mode',      $cm . 'mode/css/css.min.js',               [ 'codemirror' ],                                                     '5.65.16', true );
-        wp_enqueue_script( 'codemirror-js-mode',       $cm . 'mode/javascript/javascript.min.js', [ 'codemirror' ],                                                     '5.65.16', true );
-        wp_enqueue_script( 'codemirror-htmlmixed',     $cm . 'mode/htmlmixed/htmlmixed.min.js',   [ 'codemirror-xml', 'codemirror-css-mode', 'codemirror-js-mode' ],   '5.65.16', true );
-        wp_enqueue_script( 'codemirror-closetag',      $cm . 'addon/edit/closetag.min.js',        [ 'codemirror' ],                                                     '5.65.16', true );
-        wp_enqueue_script( 'codemirror-matchbrackets', $cm . 'addon/edit/matchbrackets.min.js',   [ 'codemirror' ],                                                     '5.65.16', true );
+        wp_enqueue_script( 'codemirror',               $cm . 'codemirror.min.js',                 [],                                                                 '5.65.16', true );
+        wp_enqueue_script( 'codemirror-xml',           $cm . 'mode/xml/xml.min.js',               [ 'codemirror' ],                                                   '5.65.16', true );
+        wp_enqueue_script( 'codemirror-css-mode',      $cm . 'mode/css/css.min.js',               [ 'codemirror' ],                                                   '5.65.16', true );
+        wp_enqueue_script( 'codemirror-js-mode',       $cm . 'mode/javascript/javascript.min.js', [ 'codemirror' ],                                                   '5.65.16', true );
+        wp_enqueue_script( 'codemirror-htmlmixed',     $cm . 'mode/htmlmixed/htmlmixed.min.js',   [ 'codemirror-xml', 'codemirror-css-mode', 'codemirror-js-mode' ], '5.65.16', true );
+        wp_enqueue_script( 'codemirror-closetag',      $cm . 'addon/edit/closetag.min.js',        [ 'codemirror' ],                                                   '5.65.16', true );
+        wp_enqueue_script( 'codemirror-matchbrackets', $cm . 'addon/edit/matchbrackets.min.js',   [ 'codemirror' ],                                                   '5.65.16', true );
 
         wp_enqueue_script( 'jquery' );
 
@@ -111,6 +111,19 @@ class Recode_Front_HTML_Editor {
             [ 'codemirror' ], $css_ver
         );
 
+        // Build snippets array for JS — only label and code are needed on the frontend.
+        $snippets = array_values(
+            array_map(
+                function ( $s ) {
+                    return [
+                        'label' => $s['label'],
+                        'code'  => $s['code'],
+                    ];
+                },
+                $this->opt( 'snippets', [] )
+            )
+        );
+
         wp_localize_script( 'rfhe-js', 'rfheData', [
             'ajax_url'     => admin_url( 'admin-ajax.php' ),
             'post_id'      => get_queried_object_id(),
@@ -118,6 +131,7 @@ class Recode_Front_HTML_Editor {
             'selector'     => $this->get_selector(),
             'theme'        => $this->get_theme(),
             'settings_url' => admin_url( 'options-general.php?page=rfhe-settings' ),
+            'snippets'     => $snippets,
         ] );
     }
 
@@ -215,6 +229,7 @@ class Recode_Front_HTML_Editor {
             [ 'sanitize_callback' => [ $this, 'sanitize_options' ] ]
         );
 
+        // Section: Content Selector
         add_settings_section( 'rfhe_sel', __( 'Content Selector', 'recode-front-html-editor' ), function () {
             echo '<p class="description">'
                 . esc_html__( 'Defines which DOM element contains the editable post content. If a Custom selector is provided it takes priority over the Default one.', 'recode-front-html-editor' )
@@ -226,6 +241,7 @@ class Recode_Front_HTML_Editor {
         add_settings_field( 'rfhe_custom_selector',  __( 'Custom selector', 'recode-front-html-editor' ),
             [ $this, 'field_custom_selector' ],  'rfhe-settings', 'rfhe_sel' );
 
+        // Section: Editor Appearance
         add_settings_section( 'rfhe_app', __( 'Editor Appearance', 'recode-front-html-editor' ), function () {
             echo '<p class="description">'
                 . esc_html__( 'Visual theme applied to the CodeMirror code editor.', 'recode-front-html-editor' )
@@ -234,15 +250,37 @@ class Recode_Front_HTML_Editor {
 
         add_settings_field( 'rfhe_editor_theme', __( 'Color theme', 'recode-front-html-editor' ),
             [ $this, 'field_editor_theme' ], 'rfhe-settings', 'rfhe_app' );
+
+        // Section: Custom Snippets
+        add_settings_section( 'rfhe_snip', __( 'Custom Snippets', 'recode-front-html-editor' ), function () {
+            echo '<p class="description">'
+                . esc_html__( 'Add reusable HTML blocks to the editor toolbar. Use {|} in the code to mark where the cursor should be placed after inserting.', 'recode-front-html-editor' )
+                . '</p>';
+        }, 'rfhe-settings' );
+
+        add_settings_field( 'rfhe_snippets', __( 'Snippets', 'recode-front-html-editor' ),
+            [ $this, 'field_snippets' ], 'rfhe-settings', 'rfhe_snip' );
     }
 
     public function sanitize_options( array $input ): array {
         $clean = [];
+
         $clean['default_selector'] = in_array( $input['default_selector'] ?? '', array_keys( $this->default_selectors() ), true )
             ? $input['default_selector'] : '.entry-content';
         $clean['custom_selector']  = sanitize_text_field( $input['custom_selector'] ?? '' );
         $clean['editor_theme']     = in_array( $input['editor_theme'] ?? '', [ 'dark', 'light' ], true )
             ? $input['editor_theme'] : 'dark';
+
+        // Snippets: keep only rows with a non-empty label
+        $clean['snippets'] = [];
+        foreach ( (array) ( $input['snippets'] ?? [] ) as $row ) {
+            $label = sanitize_text_field( $row['label'] ?? '' );
+            $code  = wp_kses_post( wp_unslash( $row['code'] ?? '' ) );
+            if ( $label !== '' ) {
+                $clean['snippets'][] = [ 'label' => $label, 'code' => $code ];
+            }
+        }
+
         return $clean;
     }
 
@@ -290,6 +328,92 @@ class Recode_Front_HTML_Editor {
         }
     }
 
+    public function field_snippets() {
+        $snippets  = $this->opt( 'snippets', [] );
+        $base_name = self::OPTION_KEY . '[snippets]';
+        ?>
+        <div id="rfhe-snippets-list">
+        <?php if ( empty( $snippets ) ) : ?>
+            <p class="rfhe-no-snippets description"><?php esc_html_e( 'No snippets yet. Click "Add snippet" below.', 'recode-front-html-editor' ); ?></p>
+        <?php endif; ?>
+        <?php foreach ( $snippets as $i => $snippet ) : ?>
+            <div class="rfhe-snippet-row">
+                <div class="rfhe-snippet-header">
+                    <input
+                        type="text"
+                        name="<?php echo esc_attr( $base_name . '[' . $i . '][label]' ); ?>"
+                        value="<?php echo esc_attr( $snippet['label'] ); ?>"
+                        placeholder="<?php esc_attr_e( 'Button label (e.g. See Also)', 'recode-front-html-editor' ); ?>"
+                        class="regular-text rfhe-snippet-label"
+                    >
+                    <button type="button" class="button rfhe-snippet-remove">&#10005; <?php esc_html_e( 'Remove', 'recode-front-html-editor' ); ?></button>
+                </div>
+                <textarea
+                    name="<?php echo esc_attr( $base_name . '[' . $i . '][code]' ); ?>"
+                    rows="4"
+                    class="large-text code rfhe-snippet-code"
+                    placeholder="<?php esc_attr_e( 'HTML code. Use {|} to mark cursor position.', 'recode-front-html-editor' ); ?>"
+                ><?php echo esc_textarea( $snippet['code'] ); ?></textarea>
+                <p class="description">
+                    <?php esc_html_e( 'Tip: place {|} where you want the cursor after inserting.', 'recode-front-html-editor' ); ?>
+                </p>
+            </div>
+        <?php endforeach; ?>
+        </div>
+
+        <button type="button" id="rfhe-add-snippet" class="button button-secondary" style="margin-top:10px;">
+            + <?php esc_html_e( 'Add snippet', 'recode-front-html-editor' ); ?>
+        </button>
+
+        <script>
+        (function () {
+            var list     = document.getElementById('rfhe-snippets-list');
+            var addBtn   = document.getElementById('rfhe-add-snippet');
+            var baseName = <?php echo wp_json_encode( $base_name ); ?>;
+
+            function reindex() {
+                var rows = list.querySelectorAll('.rfhe-snippet-row');
+                rows.forEach(function (row, i) {
+                    row.querySelectorAll('[name]').forEach(function (el) {
+                        el.name = el.name.replace(/\[\d+\]/, '[' + i + ']');
+                    });
+                });
+                // Show/hide placeholder
+                var ph = list.querySelector('.rfhe-no-snippets');
+                if (ph) ph.style.display = rows.length ? 'none' : '';
+            }
+
+            function bindRemove(row) {
+                row.querySelector('.rfhe-snippet-remove').addEventListener('click', function () {
+                    row.remove();
+                    reindex();
+                });
+            }
+
+            // Bind existing rows
+            list.querySelectorAll('.rfhe-snippet-row').forEach(bindRemove);
+
+            addBtn.addEventListener('click', function () {
+                var idx = list.querySelectorAll('.rfhe-snippet-row').length;
+                var row = document.createElement('div');
+                row.className = 'rfhe-snippet-row';
+                row.innerHTML =
+                    '<div class="rfhe-snippet-header">' +
+                        '<input type="text" name="' + baseName + '[' + idx + '][label]" value="" placeholder="<?php echo esc_js( __( 'Button label (e.g. See Also)', 'recode-front-html-editor' ) ); ?>" class="regular-text rfhe-snippet-label">' +
+                        '<button type="button" class="button rfhe-snippet-remove">&#10005; <?php echo esc_js( __( 'Remove', 'recode-front-html-editor' ) ); ?></button>' +
+                    '</div>' +
+                    '<textarea name="' + baseName + '[' + idx + '][code]" rows="4" class="large-text code rfhe-snippet-code" placeholder="<?php echo esc_js( __( 'HTML code. Use {|} to mark cursor position.', 'recode-front-html-editor' ) ); ?>"></textarea>' +
+                    '<p class="description"><?php echo esc_js( __( 'Tip: place {|} where you want the cursor after inserting.', 'recode-front-html-editor' ) ); ?></p>';
+                list.appendChild(row);
+                bindRemove(row);
+                reindex();
+                row.querySelector('.rfhe-snippet-label').focus();
+            });
+        })();
+        </script>
+        <?php
+    }
+
     public function render_settings_page() {
         if ( ! current_user_can( 'manage_options' ) ) return;
         ?>
@@ -327,6 +451,14 @@ class Recode_Front_HTML_Editor {
                         </ol>
                         <p><?php esc_html_e( 'Use browser DevTools → Inspector to find the right element.', 'recode-front-html-editor' ); ?></p>
                         <p><?php esc_html_e( 'Examples:', 'recode-front-html-editor' ); ?> <code>#g_content</code> &middot; <code>.post-body</code> &middot; <code>article .text</code></p>
+                    </div>
+                    <div class="rfhe-card">
+                        <h3>&#127981; <?php esc_html_e( 'Snippet Tips', 'recode-front-html-editor' ); ?></h3>
+                        <p><?php esc_html_e( 'Use {|} to set cursor position after insert.', 'recode-front-html-editor' ); ?></p>
+                        <p><?php esc_html_e( 'Example:', 'recode-front-html-editor' ); ?></p>
+                        <pre class="rfhe-snippet-example">&lt;div class="note"&gt;
+  {|}
+&lt;/div&gt;</pre>
                     </div>
                     <div class="rfhe-card rfhe-card-about">
                         <h3>&#8505;&#65039; <?php esc_html_e( 'About', 'recode-front-html-editor' ); ?></h3>
@@ -372,6 +504,7 @@ class Recode_Front_HTML_Editor {
     public function admin_enqueue( string $hook ) {
         if ( $hook !== 'settings_page_rfhe-settings' ) return;
         wp_add_inline_style( 'wp-admin', '
+            .card { margin-top: 0px;}    
             .rfhe-wrap h1{display:flex;align-items:center;gap:10px;font-size:22px}
             .rfhe-ver{font-size:12px;font-weight:400;background:#f0f0f1;color:#777;padding:2px 9px;border-radius:20px}
             .rfhe-layout{display:flex;gap:24px;align-items:flex-start;margin-top:20px}
@@ -387,6 +520,15 @@ class Recode_Front_HTML_Editor {
             .rfhe-kb td{padding:4px 8px 4px 0;vertical-align:middle}
             .rfhe-kb td:first-child{width:90px}
             kbd{background:#f0f0f1;border:1px solid #ccc;border-radius:3px;padding:1px 7px;font-size:12px;font-family:monospace}
+            .rfhe-snippet-row{background:#f9f9f9;border:1px solid #ddd;border-radius:4px;padding:14px 16px;margin-bottom:12px}
+            .rfhe-snippet-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+            .rfhe-snippet-label{flex:1}
+            .rfhe-snippet-code{font-family:monospace;font-size:12px;resize:vertical}
+            .rfhe-snippet-example{background:#f0f0f1;border:1px solid #ddd;border-radius:3px;padding:8px 12px;font-size:12px;margin:4px 0 0}
+            .rfhe-main .form-table th,.rfhe-main .form-table td{display:block;width:100%;padding-left:0;box-sizing:border-box;}
+            .rfhe-main .form-table tr{display:block;margin-bottom:20px;}
+            .rfhe-main .form-table th{padding-bottom:5px;padding-top:0;font-weight:600;}
+            .rfhe-main .form-table td{padding-top:0;}
             @media(max-width:900px){.rfhe-layout{flex-direction:column}.rfhe-sidebar{width:100%}}
         ' );
     }

@@ -112,6 +112,11 @@ svn ci -m "Release 3.5.0"
 
 ## Changelog
 
+### 3.5.1
+- **Fixed:** removed load_plugin_textdomain() — WordPress 4.6+ loads translations automatically
+- **Fixed:** escaped output in field_editor_theme() to satisfy Plugin Check requirements
+- **Updated:** Tested up to WordPress 6.9
+
 ### 3.5.0
 - **Added:** Custom Snippets — add any HTML block as a toolbar button via Settings
 - **Added:** `{|}` cursor marker — controls where the cursor lands after snippet insert

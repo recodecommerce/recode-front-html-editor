@@ -2,8 +2,8 @@
 Contributors:      recodecommerce
 Tags:              frontend editor, html editor, post editor, inline editor, codemirror
 Requires at least: 5.9
-Tested up to:      6.7
-Stable tag:        3.5.0
+Tested up to:      6.9
+Stable tag:        3.5.1
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -87,6 +87,11 @@ No — the editor only activates on singular posts and pages (`is_singular()`).
 
 == Changelog ==
 
+= 3.5.1 =
+* Fixed: removed load_plugin_textdomain() — WordPress 4.6+ loads translations automatically
+* Fixed: escaped output in field_editor_theme() to satisfy Plugin Check requirements
+* Updated: Tested up to WordPress 6.9
+
 = 3.5.0 =
 * Added: Custom Snippets — add any HTML block as a toolbar button via Settings
 * Added: {|} cursor marker — controls where the cursor lands after snippet insert
@@ -125,5 +130,5 @@ No — the editor only activates on singular posts and pages (`is_singular()`).
 
 == Upgrade Notice ==
 
-= 3.5.0 =
-New feature: Custom Snippets. No breaking changes — existing settings are preserved.
+= 3.5.1 =
+Plugin Check fixes.

@@ -3,11 +3,11 @@
  * Plugin Name:  Re{code} Front HTML Editor
  * Plugin URI:   https://recodecommerce.com/wordpress-plugins/recode-front-html-editor
  * Description:  Frontend HTML editor for WordPress — edit post_content directly on the page and preview changes instantly without a page reload.
- * Version:      3.5.0
+ * Version:      3.5.1
  * Requires at least: 5.9
  * Requires PHP: 7.4
  * Author:       re{code}commerce
- * Author URI:   https://recodecommerce.com/wordpress-plugins/recode-front-html-editor
+ * Author URI:   https://recodecommerce.com
  * License:      GPL v2 or later
  * License URI:  https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:  recode-front-html-editor
@@ -18,13 +18,12 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 class Recode_Front_HTML_Editor {
 
-    const VERSION    = '3.5.0';
+    const VERSION    = '3.5.1';
     const OPTION_KEY = 'rfhe_settings';
     const PLUGIN_URL = 'https://recodecommerce.com/wordpress-plugins/recode-front-html-editor';
     const GITHUB_URL = 'https://github.com/recodecommerce/recode-front-html-editor';
 
     public function __construct() {
-        add_action( 'init',                     [ $this, 'load_textdomain' ] );
         add_action( 'wp_enqueue_scripts',       [ $this, 'enqueue' ] );
         add_action( 'wp_footer',                [ $this, 'render_toolbar' ] );
         add_action( 'wp_ajax_rfhe_get_content', [ $this, 'ajax_get_content' ] );
@@ -32,16 +31,6 @@ class Recode_Front_HTML_Editor {
         add_action( 'admin_menu',               [ $this, 'add_settings_page' ] );
         add_action( 'admin_init',               [ $this, 'register_settings' ] );
         add_action( 'admin_enqueue_scripts',    [ $this, 'admin_enqueue' ] );
-    }
-
-    // ── i18n ──────────────────────────────────────────────────────────────────
-
-    public function load_textdomain() {
-        load_plugin_textdomain(
-            'recode-front-html-editor',
-            false,
-            dirname( plugin_basename( __FILE__ ) ) . '/languages'
-        );
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -195,7 +184,7 @@ class Recode_Front_HTML_Editor {
         }
 
         $post     = get_post( $post_id );
-        $rendered = apply_filters( 'the_content', $post->post_content );
+        $rendered = apply_filters( 'the_content', $post->post_content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound        
 
         wp_send_json_success( [ 'rendered' => $rendered ] );
     }
@@ -323,8 +312,8 @@ class Recode_Front_HTML_Editor {
                 esc_attr( $name ),
                 esc_attr( $val ),
                 checked( $current, $val, false ),
-                $label
-            );
+                wp_kses( $label, [] )
+        );
         }
     }
 
